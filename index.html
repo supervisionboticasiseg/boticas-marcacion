@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Marcación Botica</title>
+  <style>
+    body {
+      font-family: 'Roboto Mono', monospace;
+      background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #dcdcdc;
+      color: #2c2c2c;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 0px 20px rgba(255,0,0,0.6);
+      width: 420px;
+    }
+    h2 {
+      color: #ff0000;
+      margin: 8px 0 15px;
+      text-align: center;
+    }
+    .buscador {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .buscador input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+      background: #fff;
+    }
+    .buscador button {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #ff0000;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .buscador button:hover { background:#b30000; }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      margin: 8px 0;
+      background: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    strong { color: #ff0000; }
+    button.action {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #ff0000;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button.action:hover { background: #b30000; }
+    .msg { margin-top: 10px; text-align: center; font-weight: bold; }
+    .msg.error { color: #c00000; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Buscador por código -->
+    <div class="buscador">
+      <input id="codigoInput" type="text" placeholder="Ingrese código ej: MF222" />
+      <button id="btnBuscar" type="button">Buscar</button>
+    </div>
+
+    <!-- Título dinámico -->
+    <h2 id="titulo">MF222 – FIORI INDEPENDENCIA</h2>
+
+    <!-- Detalles dinámicos -->
+    <ul>
+      <li><strong>Marca:</strong> <span id="marca">Mifarma</span></li>
+      <li><strong>Dirección:</strong> <span id="direccion">Av. Independencia N° 3241</span></li>
+      <li><strong>Formato:</strong> <span id="formato">Beauty</span></li>
+      <li><strong>Supervisor:</strong> <span id="supervisor">Martha Rivas</span></li>
+      <li><strong>Jefe de Ventas:</strong> <span id="jefe">Michael Jackson</span></li>
+      <li><strong>Distrito:</strong> <span id="distrito">Independencia</span></li>
+      <li><strong>Provincia:</strong> <span id="provincia">Lima</span></li>
+      <li><strong>Departamento:</strong> <span id="departamento">Lima</span></li>
+    </ul>
+
+    <button class="action" id="btnMarcar" type="button">Generar Marcación</button>
+    <p id="mensaje" class="msg"></p>
+  </div>
+
+  <script>
+    // Base de datos local de ejemplo
+    const boticas = {
+      "MF222": {
+        nombre: "FIORI INDEPENDENCIA",
+        marca: "Mifarma",
+        direccion: "Av. Independencia N° 3241",
+        formato: "Beauty",
+        supervisor: "Martha Rivas",
+        jefe: "Michael Jackson",
+        distrito: "Independencia",
+        provincia: "Lima",
+        departamento: "Lima"
+      }
+    };
+
+    const els = {
+      titulo: document.getElementById('titulo'),
+      marca: document.getElementById('marca'),
+      direccion: document.getElementById('direccion'),
+      formato: document.getElementById('formato'),
+      supervisor: document.getElementById('supervisor'),
+      jefe: document.getElementById('jefe'),
+      distrito: document.getElementById('distrito'),
+      provincia: document.getElementById('provincia'),
+      departamento: document.getElementById('departamento'),
+      codigoInput: document.getElementById('codigoInput'),
+      mensaje: document.getElementById('mensaje'),
+      btnBuscar: document.getElementById('btnBuscar'),
+      btnMarcar: document.getElementById('btnMarcar')
+    };
+
+    // Inicializar con código en la URL (por QR)
+    (function initFromQuery() {
+      const params = new URLSearchParams(location.search);
+      const codigo = (params.get('codigo') || 'MF222').toUpperCase();
+      els.codigoInput.value = codigo;
+      buscarYMostrar(codigo);
+    })();
+
+    els.btnBuscar.addEventListener('click', () => buscarYMostrar(els.codigoInput.value));
+    els.codigoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') buscarYMostrar(els.codigoInput.value);
+    });
+
+    function buscarYMostrar(codigoRaw) {
+      const codigo = (codigoRaw || '').trim().toUpperCase();
+      if (!codigo) return setMsg('Ingrese un código válido.', true);
+
+      const b = boticas[codigo];
+      if (!b) return setMsg('❌ Botica no encontrada. Verifique el código.', true);
+
+      setMsg('');
+      els.titulo.textContent = `${codigo} – ${b.nombre}`;
+      els.marca.textContent = b.marca;
+      els.direccion.textContent = b.direccion;
+      els.formato.textContent = b.formato;
+      els.supervisor.textContent = b.supervisor;
+      els.jefe.textContent = b.jefe;
+      els.distrito.textContent = b.distrito;
+      els.provincia.textContent = b.provincia;
+      els.departamento.textContent = b.departamento;
+    }
+
+    function setMsg(texto, esError = false) {
+      els.mensaje.textContent = texto;
+      els.mensaje.className = 'msg ' + (esError ? 'error' : '');
+    }
+
+    // 🚀 Redirigir a success.html al generar marcación
+    els.btnMarcar.addEventListener('click', () => {
+      window.location.href = "success.html";
+    });
+  </script>
+</body>
+</html>
+
